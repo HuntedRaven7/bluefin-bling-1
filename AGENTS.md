@@ -164,8 +164,9 @@ root only, and loads exactly one of them. See
 External tools determine coverage: missing `node` skips syntax checks and Node
 harnesses; missing `gjs` skips the real deployment-helper tests. The Quadlet
 generator check and packaged-native-unit scenario have additional guards. CI
-installs Node, GJS, XDG utilities, Podman (including the Quadlet generator), and
-the schema compiler, and fails if helper/generator prerequisites are missing.
+installs Node, GJS, XDG utilities, Podman (including the Quadlet generator), the
+pinned Syncthing release and the schema compiler, and fails if helper, generator
+or real-peer sharing prerequisites are missing.
 The packaged-native-unit scenario remains environment-dependent. Inspect local
 skips; see prerequisites in [`docs/skills/extension-validation.md`](docs/skills/extension-validation.md).
 

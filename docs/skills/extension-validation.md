@@ -64,8 +64,10 @@ The Python runner uses only the standard library — no `pip install`, no
 
 Inspect the verbose run's skip reasons locally. CI installs Node, GJS, XDG
 utilities, Podman (including the Quadlet generator), the helper's absolute-path
-tools and the schema compiler. A prerequisite check fails CI instead of letting
-the real-GJS helper or generator scenarios silently skip. The packaged-native
+tools, the schema compiler and the Syncthing release pinned by
+`syncthing.container.in` (exported as `SYNCTHING_TEST_BINARY`). A prerequisite
+check fails CI instead of letting the real-GJS helper, generator or real-peer
+sharing scenarios silently skip. The packaged-native
 scenario remains guarded by the host's actual unit state; a green result with
 local dependency skips is not proof of the omitted paths.
 
