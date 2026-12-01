@@ -65,7 +65,12 @@ The Python runner uses only the standard library — no `pip install`, no
 Inspect the verbose run's skip reasons locally. CI installs Node, GJS, XDG
 utilities, Podman (including the Quadlet generator), the helper's absolute-path
 tools, the schema compiler and the Syncthing release pinned by
-`syncthing.container.in` (exported as `SYNCTHING_TEST_BINARY`). A prerequisite
+`syncthing.container.in` (exported as `SYNCTHING_TEST_BINARY`). The Syncthing
+archive and checksum downloads use
+`curl -fsSLO --retry 5 --retry-delay 2 --retry-all-errors` because release
+endpoints can return non-standard transient HTTP codes such as `618` that plain
+`--retry` does not cover, and saving both files to `$RUNNER_TEMP` lets curl
+overwrite any partial transfer on retry. A prerequisite
 check fails CI instead of letting the real-GJS helper, generator or real-peer
 sharing scenarios silently skip. The packaged-native
 scenario remains guarded by the host's actual unit state; a green result with
@@ -402,6 +407,7 @@ grep -n "continue" tests/test_extension_metadata.py
 # What does CI actually run, and on which events?
 python3 -c "import yaml; d=yaml.safe_load(open('.github/workflows/ci.yml')); print(list(d[True].keys()))"
 grep -n "run:" .github/workflows/ci.yml
+grep -n "curl " .github/workflows/ci.yml
 
 # Helper dependencies, skip guards, filesystem isolation and generator invocation
 grep -nE 'GJS =|GENERATOR =|podman-system-generator|/usr/libexec/podman/quadlet|skipUnless|skipTest|/usr/bin/|XDG_|--dryrun' tests/test_syncthing_service_behavior.py
