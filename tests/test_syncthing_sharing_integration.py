@@ -16,6 +16,7 @@ import secrets
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -44,6 +45,27 @@ def eventually(check, seconds=30):
             pass
         time.sleep(0.2)
     raise AssertionError("Disposable peers did not reach the expected state")
+
+
+def stop(child, timeout=30):
+    """Stop a peer, killing it if it outlives a graceful shutdown on a busy runner."""
+    child.terminate()
+    try:
+        child.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait(timeout=5)
+
+
+class StopHelper(unittest.TestCase):
+    def test_kills_a_peer_that_ignores_terminate(self):
+        child = subprocess.Popen([sys.executable, "-c",
+            "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); print(flush=True); time.sleep(60)"],
+            stdout=subprocess.PIPE)
+        child.stdout.readline()  # SIGTERM is ignored from here on
+        stop(child, timeout=1)
+        child.stdout.close()
+        self.assertEqual(child.returncode, -9)
 
 
 @unittest.skipUnless(NODE and BINARY, "set SYNCTHING_TEST_BINARY for real peer tests")
@@ -148,8 +170,7 @@ class SyncthingSharingIntegration(unittest.TestCase):
                 self.assertIn(b["id"], [device["deviceID"] for device in api(a, "GET", "config/devices")])
                 self.assertFalse(api(a, "GET", f"config/devices/{b['id']}")["autoAcceptFolders"])
                 # A fresh daemon and a fresh policy reader must retain the stop.
-                a["child"].terminate()
-                a["child"].wait(timeout=10)
+                stop(a["child"])
                 restarted = subprocess.Popen([BINARY, "serve", "--home", str(a["config"]),
                     "--no-restart", "--no-browser", "--no-upgrade"], env=a["env"],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -164,8 +185,4 @@ class SyncthingSharingIntegration(unittest.TestCase):
                 for child in children:
                     child.terminate()
                 for child in children:
-                    try:
-                        child.wait(timeout=10)
-                    except subprocess.TimeoutExpired:
-                        child.kill()
-                        child.wait(timeout=5)
+                    stop(child, timeout=10)
