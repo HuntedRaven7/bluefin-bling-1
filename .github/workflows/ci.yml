@@ -59,14 +59,14 @@ jobs:
 
       # The real-peer sharing test skips without a Syncthing binary. Fetch the
       # release the shipped Quadlet pins, so Renovate's image bump moves both,
-      # and verify it against the release checksum list. Use --retry-all-errors
-      # so non-standard transient HTTP responses (such as 618) are retried too,
-      # and save both files to disk so retries overwrite any partial transfer.
+      # and verify it against the release checksum list. Use Syncthing's
+      # release CDN rather than GitHub's release-asset endpoint: the latter can
+      # return transient 500/618 responses even when the release is available.
       - name: Install Syncthing for real-peer tests
         run: |
           version=$(sed -n 's|^Image=ghcr.io/syncthing/syncthing:\([^@]*\)@.*|\1|p' extensions/syncthing-toggle/syncthing.container.in)
           test -n "$version"
-          base="https://github.com/syncthing/syncthing/releases/download/v${version}"
+          base="https://release.syncthingcdn.net/v${version}"
           archive="syncthing-linux-amd64-v${version}.tar.gz"
           cd "$RUNNER_TEMP"
           curl -fsSLO --retry 5 --retry-delay 2 --retry-all-errors "$base/$archive"
