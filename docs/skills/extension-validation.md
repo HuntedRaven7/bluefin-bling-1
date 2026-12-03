@@ -64,8 +64,17 @@ The Python runner uses only the standard library — no `pip install`, no
 
 Inspect the verbose run's skip reasons locally. CI installs Node, GJS, XDG
 utilities, Podman (including the Quadlet generator), the helper's absolute-path
-tools and the schema compiler. A prerequisite check fails CI instead of letting
-the real-GJS helper or generator scenarios silently skip. The packaged-native
+tools, the schema compiler and the Syncthing release pinned by
+`syncthing.container.in` (exported as `SYNCTHING_TEST_BINARY`). The Syncthing
+archive and checksum downloads use Syncthing's official
+`release.syncthingcdn.net` CDN because GitHub's release-asset endpoint can
+return transient `500` or non-standard `618` responses even when the pinned
+release is available. They use
+`curl -fsSLO --retry 5 --retry-delay 2 --retry-all-errors`; saving both files
+to `$RUNNER_TEMP` lets curl overwrite any partial transfer on retry. A
+prerequisite
+check fails CI instead of letting the real-GJS helper, generator or real-peer
+sharing scenarios silently skip. The packaged-native
 scenario remains guarded by the host's actual unit state; a green result with
 local dependency skips is not proof of the omitted paths.
 
@@ -274,6 +283,12 @@ Soup, subprocesses and files; they do not prove a real container or peer sync.
 `apiErrors` bodies that parse as JSON but are not invitation objects, so the
 shape checks in `_readPending()` fail closed without announcing anything.
 
+`tests/test_syncthing_sharing_behavior.py` also covers menu/poll races. Pair
+superseded-read cancellation checks with a current-read failure and recovery
+check: ignoring an obsolete error must not hide a genuine outage. Check item
+identity during background polls, then change the fixture and reopen the menu
+to prove that preserving expanded items does not prevent fresh reads.
+
 Two rules keep these honest:
 
 - **One harness per module.** A second harness over the same source splits the
@@ -422,6 +437,7 @@ grep -n "continue" tests/test_extension_metadata.py
 # What does CI actually run, and on which events?
 python3 -c "import yaml; d=yaml.safe_load(open('.github/workflows/ci.yml')); print(list(d[True].keys()))"
 grep -n "run:" .github/workflows/ci.yml
+grep -n "curl " .github/workflows/ci.yml
 
 # Helper dependencies, skip guards, filesystem isolation and generator invocation
 grep -nE 'GJS =|GENERATOR =|podman-system-generator|/usr/libexec/podman/quadlet|skipUnless|skipTest|/usr/bin/|XDG_|--dryrun' tests/test_syncthing_service_behavior.py

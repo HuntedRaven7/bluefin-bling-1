@@ -57,6 +57,29 @@ jobs:
           # Fail rather than silently skip the helper or generator scenarios.
           python3 -c 'import sys; sys.path.insert(0, "tests"); import test_syncthing_service_behavior as t; assert t.GJS, "GJS missing"; assert t.GENERATOR, "Quadlet generator missing"'
 
+      # The real-peer sharing test skips without a Syncthing binary. Fetch the
+      # release the shipped Quadlet pins, so Renovate's image bump moves both,
+      # and verify it against the release checksum list. Use Syncthing's
+      # release CDN rather than GitHub's release-asset endpoint: the latter can
+      # return transient 500/618 responses even when the release is available.
+      - name: Install Syncthing for real-peer tests
+        run: |
+          version=$(sed -n 's|^Image=ghcr.io/syncthing/syncthing:\([^@]*\)@.*|\1|p' extensions/syncthing-toggle/syncthing.container.in)
+          test -n "$version"
+          base="https://release.syncthingcdn.net/v${version}"
+          archive="syncthing-linux-amd64-v${version}.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO --retry 5 --retry-delay 2 --retry-all-errors "$base/$archive"
+          curl -fsSLO --retry 5 --retry-delay 2 --retry-all-errors "$base/sha256sum.txt.asc"
+          grep -F "  $archive" sha256sum.txt.asc | sha256sum -c -
+          tar xzf "$archive"
+          "$RUNNER_TEMP/${archive%.tar.gz}/syncthing" --version
+          echo "SYNCTHING_TEST_BINARY=$RUNNER_TEMP/${archive%.tar.gz}/syncthing" >> "$GITHUB_ENV"
+
+      # Fail rather than silently skip the real-peer sharing test.
+      - name: Require real-peer sharing test
+        run: python3 -c 'import sys; sys.path.insert(0, "tests"); import test_syncthing_sharing_integration as t; assert t.NODE and t.BINARY, "real-peer Syncthing test would skip"'
+
       # stdlib unittest runner — no Python dependencies. Includes real-GJS helper
       # behavior alongside metadata, schemas, ESM sources and teardown hygiene.
       - name: Run validation suite

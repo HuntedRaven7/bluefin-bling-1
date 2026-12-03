@@ -49,6 +49,7 @@ bluefin-bling/
 │       ├── metadata.json
 │       ├── extension.js
 │       ├── toggle.js
+│       ├── sharing.js         # Peer folder sharing reads and changes
 │       ├── service.js         # Standalone GJS deployment helper
 │       ├── syncthing.container.in  # Runtime Quadlet template
 │       ├── prefs.js
@@ -61,11 +62,12 @@ bluefin-bling/
 ├── docs/
 │   ├── SKILL.md               # Task → skill router
 │   └── skills/                # Authoritative operational knowledge
-├── scripts/                  # CI and compatibility matrix orchestration
+├── scripts/                  # CI, compatibility matrix, and release packaging
 ├── tests/                     # Discovery-based validation suite (stdlib unittest)
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml                          # Runs the validation suite on every PR and on main
+│       ├── release.yml                     # Publishes extension archives for YY.MM.N tags
 │       └── gnomeos-boot-feasibility.yml     # Manual feasibility probe for GNOME OS channels
 ├── AGENTS.md
 ├── README.md
@@ -167,8 +169,9 @@ root only, and loads exactly one of them. See
 External tools determine coverage: missing `node` skips syntax checks and Node
 harnesses; missing `gjs` skips the real deployment-helper tests. The Quadlet
 generator check and packaged-native-unit scenario have additional guards. CI
-installs Node, GJS, XDG utilities, Podman (including the Quadlet generator), and
-the schema compiler, and fails if helper/generator prerequisites are missing.
+installs Node, GJS, XDG utilities, Podman (including the Quadlet generator), the
+pinned Syncthing release and the schema compiler, and fails if helper, generator
+or real-peer sharing prerequisites are missing.
 The packaged-native-unit scenario remains environment-dependent. Inspect local
 skips; see prerequisites in [`docs/skills/extension-validation.md`](docs/skills/extension-validation.md).
 
@@ -185,6 +188,23 @@ done
 ```
 
 ---
+
+## Releasing Extensions
+
+Releases use the factory calendar tag `YY.MM.N`; the first release was
+`26.12.0`. Push the tag only on a `main` commit whose `ci` run is green:
+
+```bash
+tag="$(./scripts/next-version.sh)"
+git tag -a "$tag" -m "$tag"
+git push origin "$tag"
+```
+
+`.github/workflows/release.yml` re-checks that green run, packages every folder
+under `extensions/` as `<extension>.zip`, writes `SHA256SUMS`, and publishes the
+GitHub release. Downstream images pin the tag and verify the digest. Never
+retag or replace an asset on a published release — cut the next `YY.MM.N` tag.
+See [`docs/skills/release-and-publishing.md`](docs/skills/release-and-publishing.md).
 
 ## PR and Commit Conventions
 
