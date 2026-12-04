@@ -44,6 +44,13 @@ jobs:
         with:
           node-version: "26"
 
+      - name: Type-check the Compass extensions
+        run: |
+          set -euo pipefail
+          for d in compass-extensions/*/; do
+            (cd "$d" && npm ci --ignore-scripts --no-audit --no-fund && npx --no-install tsc --noEmit)
+          done
+
       # Exercise both Node desktop harnesses and the standalone real-GJS helper.
       # Ubuntu's Podman package supplies the real Quadlet generator; dry-run
       # generation does not start containers or require an active user manager.

@@ -240,6 +240,18 @@ sources without `eval`/`module.exports`, and no calls to `AI.ask()`/`AI.getModel
 [`Compass extension development`](compass-extension-dev.md) for the API facts
 behind those rules.
 
+CI also installs each Compass extension's locked dependencies with lifecycle
+scripts disabled and runs `tsc --noEmit` in each extension directory. The
+behavioural harness strips TypeScript types, so it cannot replace this check.
+To run the same check locally:
+
+```bash
+set -euo pipefail
+for d in compass-extensions/*/; do
+  (cd "$d" && npm ci --ignore-scripts --no-audit --no-fund && npx --no-install tsc --noEmit)
+done
+```
+
 `tests/test_compass_logic.py` complements the structural gate with behaviour.
 It runs `tests/compass_logic.mjs` through Node, which imports the pure
 modules shipped in the extensions (no `@vicinae/api`, no engine): Distrobox row

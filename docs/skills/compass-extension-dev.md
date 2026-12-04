@@ -191,9 +191,10 @@ It fails when zero extensions are discovered so the gate cannot pass vacuously.
 the pure parsers and command builders with real inputs. Add a scenario there
 whenever a parsing or quoting rule changes.
 
-A type check with the real SDK is a separate, optional step inside an extension
-folder (`npm install && npx tsc --noEmit`). CI does not install npm packages for
-these extensions; keep the Python gate authoritative for repo CI.
+CI also type-checks every extension with the real SDK: it runs
+`npm ci --ignore-scripts` and `npx --no-install tsc --noEmit` in each extension
+folder. Run the same loop locally before opening a PR; see
+[`Extension validation`](extension-validation.md#compass-extension-validation).
 
 ## Red flags
 
