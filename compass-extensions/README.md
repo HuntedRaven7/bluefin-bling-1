@@ -14,7 +14,6 @@ one self-contained extension with its own `package.json` manifest.
 |---|---|---|
 | `container-terminal/` | Open Container in Terminal | Search Podman, Docker, and Distrobox containers and open the selected one in Ghostty or a terminal of your choice. |
 | `brew-search/` | Search Brew Packages | Search formulae/casks through formulae.brew.sh and install the selection with host Homebrew. |
-| `ai-command/` | Ask AI | `/ai`-style prompt command with a selectable model and provider/source. |
 
 ## Develop
 
@@ -53,8 +52,8 @@ visible with `journalctl --user -u compass -f` when running as a user service.
 - Imports must be relative, `node:` builtins, `@vicinae/api` or `react`. Any other
   npm dependency fails CI until it is added to `ALLOWED_PACKAGES` in
   `tests/test_compass_extensions.py`.
-- Compass does **not** implement `AI.ask()`/`AI.getModels()` yet. Use `fetch` to
-  the provider's HTTP API instead.
+- Compass's extension API does not implement `AI.ask()`/`AI.getModels()`; do not
+  rely on them in an extension.
 - Do not hand-maintain a list of extensions anywhere. `tests/test_compass_extensions.py`
   discovers every folder under `compass-extensions/` the same way the GNOME
   suite discovers `extensions/`.

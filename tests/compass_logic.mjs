@@ -16,7 +16,6 @@ import {
 	shellCommandFor,
 	terminalTemplate,
 } from "../compass-extensions/container-terminal/src/shell.ts";
-import { askProvider, resolveModel, resolveProvider } from "../compass-extensions/ai-command/src/providers.ts";
 
 const scenario = process.argv[2];
 
@@ -143,66 +142,6 @@ const scenarios = {
 		};
 	},
 
-	async "ollama-chat"() {
-		const calls = [];
-		const original = globalThis.fetch;
-		const respond = (status, body) => ({
-			ok: status < 400,
-			status,
-			json: async () => body,
-			text: async () => JSON.stringify(body),
-		});
-		let next = respond(200, { message: { content: "hello" } });
-		globalThis.fetch = async (url, init) => {
-			calls.push({ url, init });
-			return next;
-		};
-		try {
-			const prefs = { ollamaBaseUrl: "http://box:11434//" };
-			const answer = await askProvider("ollama", prefs, "sys", "hi", "llama3.2");
-			next = respond(404, { error: "model 'nope' not found" });
-			let failure = "";
-			try {
-				await askProvider("ollama", {}, "sys", "hi", "nope");
-			} catch (error) {
-				failure = error.message;
-			}
-			return {
-				answer,
-				failure,
-				url: calls[0].url,
-				defaultUrl: calls[1].url,
-				headers: calls[0].init.headers,
-				body: JSON.parse(calls[0].init.body),
-			};
-		} finally {
-			globalThis.fetch = original;
-		}
-	},
-
-	"model-resolution"() {
-		const prefs = {
-			defaultProvider: "openai",
-			defaultModel: "gpt-4o-mini",
-		};
-		return {
-			openai: resolveModel(
-				resolveProvider("openai", prefs),
-				undefined,
-				prefs,
-			),
-			anthropic: resolveModel(
-				resolveProvider("anthropic", prefs),
-				undefined,
-				prefs,
-			),
-			ollama: resolveModel(
-				resolveProvider("ollama", prefs),
-				undefined,
-				prefs,
-			),
-		};
-	},
 };
 
 if (!scenarios[scenario]) {

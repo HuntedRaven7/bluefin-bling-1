@@ -67,7 +67,6 @@ UNCOVERED_SOURCES: frozenset[str] = frozenset({
     # Compass modules that import @vicinae/api, directly or through host.ts.
     # That package only resolves inside the Compass engine, so a Node harness
     # cannot load them until it stubs the module.
-    "compass-extensions/ai-command/src/ask.tsx",
     "compass-extensions/brew-search/src/index.ts",
     "compass-extensions/brew-search/src/packages.tsx",
     "compass-extensions/container-terminal/src/containers.tsx",
@@ -215,7 +214,7 @@ class TestHelpers(unittest.TestCase):
     def test_compass_sources_are_part_of_the_gate(self):
         rels = {_repo_relative(source) for source in _all_sources()}
         self.assertIn("compass-extensions/brew-search/src/brew.ts", rels)
-        self.assertIn("compass-extensions/ai-command/src/ask.tsx", rels)
+        self.assertIn("compass-extensions/brew-search/src/index.ts", rels)
 
     def test_harness_path_built_from_imported_repo_root_is_launched(self):
         harness = REPO_ROOT / "tests" / "compass_logic.mjs"

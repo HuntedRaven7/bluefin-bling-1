@@ -87,14 +87,6 @@ class TestCompassLogic(unittest.TestCase):
             }
         ])
 
-    def test_default_model_applies_only_to_the_default_provider(self):
-        result = run_scenario("model-resolution")
-        self.assertEqual(result, {
-            "openai": "gpt-4o-mini",
-            "anthropic": "claude-3-5-haiku-latest",
-            "ollama": "llama3.2",
-        })
-
     def test_search_finds_formulae_and_casks_and_honours_the_toggles(self):
         result = run_scenario("brew-search-mixed")
         kinds = [(r["name"], r["kind"]) for r in result["both"]]
@@ -132,22 +124,6 @@ class TestCompassLogic(unittest.TestCase):
         self.assertEqual(
             result["appended"], "xterm -e podman exec -it abc123 /bin/sh"
         )
-
-    def test_ollama_command_posts_to_the_local_chat_endpoint_without_a_key(self):
-        result = run_scenario("ollama-chat")
-        self.assertEqual(result["answer"], "hello")
-        self.assertEqual(result["url"], "http://box:11434/api/chat")
-        self.assertEqual(result["defaultUrl"], "http://localhost:11434/api/chat")
-        self.assertNotIn("Authorization", result["headers"])
-        self.assertEqual(result["body"]["model"], "llama3.2")
-        self.assertFalse(result["body"]["stream"])
-        self.assertEqual(
-            [m["role"] for m in result["body"]["messages"]], ["system", "user"]
-        )
-
-    def test_ollama_errors_surface_the_server_message(self):
-        result = run_scenario("ollama-chat")
-        self.assertEqual(result["failure"], "model 'nope' not found")
 
 
 if __name__ == "__main__":

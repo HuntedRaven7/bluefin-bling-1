@@ -57,8 +57,7 @@ bluefin-bling/
 │       └── schemas/
 ├── compass-extensions/       # Compass launcher extensions (TypeScript, @vicinae/api)
 │   ├── container-terminal/   # Open a container in Ghostty or a chosen terminal
-│   ├── brew-search/          # Search and install Homebrew packages
-│   └── ai-command/           # /ai prompt with selectable model and source
+│   └── brew-search/          # Search and install Homebrew packages
 ├── docs/
 │   ├── SKILL.md               # Task → skill router
 │   └── skills/                # Authoritative operational knowledge

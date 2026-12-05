@@ -78,9 +78,8 @@ Compass implements the `@vicinae/api` surface, but a few things are missing or
 behave differently. Verify against the shipped API source before relying on a
 Raycast example:
 
-- **`AI.ask()` and `AI.getModels()` throw "not implemented".** Compass does not
-  have an AI subsystem yet. The `ai-command` extension therefore calls provider
-  HTTP APIs with `fetch`. Do not import `AI` expecting it to work.
+- **`AI.ask()` and `AI.getModels()` throw "not implemented" in the extension API.**
+  Do not import `AI` expecting it to work.
 - **`Detail` has no `isLoading` prop.** Put a "Thinking…" message in its
   `markdown` while work is pending.
 - **No `@raycast/utils`** such as `usePromise`. Use React `useState`,

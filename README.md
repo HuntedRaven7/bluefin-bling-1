@@ -36,8 +36,7 @@ bluefin-bling/
 │       └── schemas/
 ├── compass-extensions/       # Compass launcher extensions (TypeScript, @vicinae/api)
 │   ├── container-terminal/   # Open a container in Ghostty or a chosen terminal
-│   ├── brew-search/          # Search and install Homebrew packages
-│   └── ai-command/           # /ai prompt with selectable model and source
+│   └── brew-search/          # Search and install Homebrew packages
 ├── docs/
 │   ├── SKILL.md               # Task → skill router
 │   └── skills/                # Authoritative operational knowledge
@@ -170,9 +169,6 @@ inside Compass's extension worker.
   preferences.
 - **`brew-search`** — search Linuxbrew formulae and casks on an atomic host and
   install the selection with `brew install` in a terminal.
-- **`ai-command`** — an `/ai`-style prompt command with arguments for the model
-  and the source/provider (OpenAI, OpenRouter, Anthropic, Ollama, or a hearth
-  route exposing an OpenAI-compatible endpoint).
 
 Build and hot-reload one with `npm install && npm run dev` from its folder.
 See [`docs/skills/compass-extension-dev.md`](docs/skills/compass-extension-dev.md)
