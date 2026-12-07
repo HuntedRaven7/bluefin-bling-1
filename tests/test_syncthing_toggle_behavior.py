@@ -603,6 +603,15 @@ class SyncthingApiControlTests(unittest.TestCase):
         self.assertTrue(result["after"]["autostart"])
         self.assertEqual(autostart_changes(result["after"]), [True])
 
+    def test_start_on_login_keeps_autostart_after_a_session_stop(self):
+        result = run_scenario("startOnLogin")
+        self.assertTrue(result["on"]["autostart"])
+        self.assertFalse(result["stopped"]["running"])
+        # The generated unit cannot be enabled with systemctl; login startup is
+        # retained through the managed Quadlet [Install] section instead.
+        self.assertTrue(result["stopped"]["autostart"])
+        self.assertTrue(result["login"]["running"])
+
     def test_start_stop_only_leaves_the_login_choice_untouched(self):
         for autostart in [False, True]:
             with self.subTest(autostart=autostart):

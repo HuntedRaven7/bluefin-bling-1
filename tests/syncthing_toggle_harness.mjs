@@ -472,6 +472,7 @@ async function build(options = {}) {
     ctx.serviceName = options.serviceName ?? 'syncthing.service';
     // Keyed so extension-owned state outlives a simulated logout (ctx.login).
     ctx.settings = {'start-stop-only': options.startStopOnly ?? false,
+        'start-on-login': options.startOnLogin ?? false,
         'resume-when-unmetered': options.resumeWhenUnmetered ?? false};
     globalThis.__syncthingStubs = ctx.stubs;
     const sharing = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..',
@@ -850,6 +851,17 @@ const scenarios = {
     async startStopOnly(options) {
         const ctx = await build({...options, startStopOnly: true});
         await ctx.click(true); await ctx.click(false); return snapshot(ctx);
+    },
+    // An explicit login-startup choice survives stopping sharing for this
+    // session: the generated unit is never passed to `systemctl enable`.
+    async startOnLogin(options) {
+        const ctx = await build({...options, startOnLogin: true});
+        await ctx.click(true);
+        const on = snapshot(ctx);
+        await ctx.click(false);
+        const stopped = snapshot(ctx);
+        await ctx.login(false);
+        return {on, stopped, login: snapshot(ctx)};
     },
     async failedStop(options) {
         const ctx = await build({...options, running: true, provisioned: true, autostart: true,

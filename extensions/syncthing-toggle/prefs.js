@@ -97,6 +97,21 @@ export default class SyncthingToggleExtensionPreferences extends ExtensionPrefer
 			Gio.SettingsBindFlags.DEFAULT
 		)
 
+		const startOnLoginSwitch = new Adw.SwitchRow({
+			title: _('Start on login'),
+			subtitle: _(
+				'Keep Syncthing enabled at login even when sharing is stopped for this session. Generated units cannot be enabled with systemctl; this sets the Quadlet install section instead.'
+			),
+		})
+
+		group.add(startOnLoginSwitch)
+		this._window._settings.bind(
+			'start-on-login',
+			startOnLoginSwitch,
+			'active',
+			Gio.SettingsBindFlags.DEFAULT
+		)
+
 		//#endregion
 
 		//#region about button

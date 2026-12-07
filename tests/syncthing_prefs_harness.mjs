@@ -348,7 +348,8 @@ const scenarios = {
             serviceNameBoundToRow: log.binds[0]?.widget === rows[0],
             portBoundToSpinButton: log.binds[1]?.widget === portInput,
             startStopOnlyBoundToRow: log.binds[2]?.widget === rows[2],
-            iconNameBoundToRow: log.binds[3]?.widget === rows[3],
+            startOnLoginBoundToRow: log.binds[3]?.widget === rows[3],
+            iconNameBoundToRow: log.binds[4]?.widget === rows[4],
         };
     },
 

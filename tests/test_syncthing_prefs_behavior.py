@@ -133,6 +133,7 @@ class TestSettingsBindings(unittest.TestCase):
                 ("service-name", "text"),
                 ("port", "value"),
                 ("start-stop-only", "active"),
+                ("start-on-login", "active"),
                 ("icon-name", "text"),
             ],
         )
@@ -162,7 +163,7 @@ class TestSettingsBindings(unittest.TestCase):
         result = run_scenario("settings-bindings")
         self.assertEqual(
             [bind["flags"] for bind in result["binds"]],
-            [BIND_FLAGS_DEFAULT] * 4,
+            [BIND_FLAGS_DEFAULT] * 5,
         )
 
     def test_each_key_is_bound_to_its_own_widget(self):
@@ -172,6 +173,7 @@ class TestSettingsBindings(unittest.TestCase):
         self.assertTrue(result["serviceNameBoundToRow"])
         self.assertTrue(result["portBoundToSpinButton"])
         self.assertTrue(result["startStopOnlyBoundToRow"])
+        self.assertTrue(result["startOnLoginBoundToRow"])
         self.assertTrue(result["iconNameBoundToRow"])
 
 
