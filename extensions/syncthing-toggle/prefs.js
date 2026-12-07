@@ -100,7 +100,7 @@ export default class SyncthingToggleExtensionPreferences extends ExtensionPrefer
 		const startOnLoginSwitch = new Adw.SwitchRow({
 			title: _('Start on login'),
 			subtitle: _(
-				'Keep Syncthing enabled at login even when sharing is stopped for this session. Generated units cannot be enabled with systemctl; this sets the Quadlet install section instead.'
+				'Keep Syncthing starting at login even after you stop sharing for this session. Takes effect the next time sharing is started or stopped. Ignored when Start/Stop only is on.'
 			),
 		})
 
